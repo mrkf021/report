@@ -1,376 +1,241 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>گزارش منابع ۱۴۰۴ - روزانه/ماهانه/سالانه</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش منابع ۱۴۰۴</title>
 <style>
-  :root{--gap:12px;--radius:12px}
-  *{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,IRANSans,Arial; margin:0; color:#222; background:#fafafa}
-  header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:10px 16px;z-index:5}
-  h1{font-size:18px;margin:0 0 6px}
-  .bar{display:grid;grid-template-columns:1fr;gap:var(--gap)}
-  .controls{display:flex;flex-wrap:wrap;gap:8px}
-  .card{background:#fff;border:1px solid #eaeaea;border-radius:var(--radius);padding:12px}
-  label{font-size:13px;color:#555}
-  select,input[type=number]{padding:8px;border:1px solid #ddd;border-radius:10px;font-size:14px;background:#fff}
-  input[type=number]{width:140px}
-  table{width:100%;border-collapse:collapse;background:#fff}
-  th,td{border-bottom:1px solid #eee;padding:10px 8px;text-align:end;white-space:nowrap}
-  th{position:sticky;top:58px;background:#fff;font-weight:700}
-  tfoot td{background:#fcfcfc;font-weight:700}
-  .row-actions{display:flex;gap:6px}
-  .muted{color:#666;font-size:12px}
-  .pill{padding:6px 10px;border:1px solid #ddd;border-radius:999px;background:#fff;cursor:pointer}
-  .primary{background:#0d6efd;color:#fff;border-color:#0d6efd}
-  .danger{background:#dc3545;color:#fff;border-color:#dc3545}
-  .success{background:#198754;color:#fff;border-color:#198754}
-  .grid{display:grid;gap:10px}
-  .grid.cols-4{grid-template-columns:repeat(4,minmax(120px,1fr))}
-  .grid.cols-5{grid-template-columns:repeat(5,minmax(120px,1fr))}
-  .sticky-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #eee;padding:8px 12px}
-  .wrap{padding:12px 16px}
-  .scroll{overflow:auto;border:1px solid #eee;border-radius:var(--radius)}
-  @media (max-width:800px){
-    input[type=number]{width:110px}
-    th{top:96px}
-    .grid.cols-4,.grid.cols-5{grid-template-columns:repeat(2,1fr)}
-    .hide-sm{display:none}
-  }
+body {
+  font-family: sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+  padding: 0;
+  color: #222;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+h1 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: right;
+}
+th {
+  background: #f0f0f0;
+}
+tfoot td {
+  font-weight: bold;
+  background: #fafafa;
+}
+input, select, button {
+  padding: 6px;
+  margin: 4px 0;
+  font-size: 14px;
+}
+button {
+  cursor: pointer;
+}
+.controls, .percent-section {
+  background: #fff;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+}
+.percent-section {
+  margin-top: 20px;
+}
+canvas {
+  background: #fff;
+  border: 1px solid #ddd;
+  margin-top: 20px;
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>گزارش منابع ۱۰ روز اخیر – فرم ورود و محاسبه (۱۴۰۴)</h1>
+<div class="container">
+  <h1>گزارش منابع ۱۴۰۴</h1>
+
   <div class="controls">
-    <div class="card" style="padding:8px 12px">
-      <div class="grid cols-4">
-        <label>ماه
-          <select id="monthSelect"></select>
-        </label>
-        <label>روز (۱–۳۱)
-          <input id="dayInput" type="number" min="1" max="31" value="1">
-        </label>
-        <label>افزودن/به‌روزرسانی روز
-          <button id="addRowBtn" class="pill primary" style="width:100%">ثبت روز</button>
-        </label>
-        <div>
-          <div class="muted">سال ثابت: ۱۴۰۴ — تاریخ جلالی</div>
-          <div class="muted">ذخیره‌سازی خودکار در مرورگر</div>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="padding:8px 12px">
-      <div class="grid cols-5">
-        <label>قرض‌الحسنه جاری
-          <input id="fld_qard_jari" type="number" min="0" step="1" placeholder="مثال: 152000000000">
-        </label>
-        <label>قرض‌الحسنه پس‌انداز
-          <input id="fld_qard_pas" type="number" min="0" step="1" placeholder="مثال: 17000000000">
-        </label>
-        <label>سپرده کوتاه‌مدت
-          <input id="fld_sep_k" type="number" min="0" step="1" placeholder="مثال: 62000000000">
-        </label>
-        <label>سپرده بلندمدت
-          <input id="fld_sep_b" type="number" min="0" step="1" placeholder="مثال: 210000000">
-        </label>
-        <div>
-          <button id="clearInputs" class="pill">پاک‌کردن ورودی‌ها</button>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="padding:8px 12px">
-      <div class="grid cols-4">
-        <label>درصد دلخواه «قرض جاری»
-          <input id="p_qard_jari" type="number" min="0" max="100" step="0.01" placeholder="%">
-        </label>
-        <label>درصد دلخواه «قرض پس‌انداز»
-          <input id="p_qard_pas" type="number" min="0" max="100" step="0.01" placeholder="%">
-        </label>
-        <label>درصد دلخواه «سپرده کوتاه»
-          <input id="p_sep_k" type="number" min="0" max="100" step="0.01" placeholder="%">
-        </label>
-        <label>درصد دلخواه «سپرده بلند»
-          <input id="p_sep_b" type="number" min="0" max="100" step="0.01" placeholder="%">
-        </label>
-      </div>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-        <button id="applyPerc" class="pill success">محاسبه درصد روی «جمع ماه»</button>
-        <span class="muted">نتیجه در پایین جدول نمایش داده می‌شود.</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap">
-  <div class="scroll">
-    <table id="dataTable">
-      <thead>
-        <tr>
-          <th>تاریخ (۱۴۰۴/ماه/روز)</th>
-          <th>قرض‌الحسنه جاری</th>
-          <th>قرض‌الحسنه پس‌انداز</th>
-          <th>سپرده‌گذاری کوتاه‌مدت</th>
-          <th>سپرده‌گذاری بلندمدت</th>
-          <th>جمع کل روز</th>
-          <th class="hide-sm">عملیات</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-      <tfoot>
-        <tr>
-          <td>جمع ماه انتخاب‌شده</td>
-          <td id="sum_qj">0</td>
-          <td id="sum_qp">0</td>
-          <td id="sum_sk">0</td>
-          <td id="sum_sb">0</td>
-          <td id="sum_total">0</td>
-          <td class="hide-sm"></td>
-        </tr>
-        <tr>
-          <td>نتیجه درصدها (روی جمع ماه)</td>
-          <td id="pct_qj">—</td>
-          <td id="pct_qp">—</td>
-          <td id="pct_sk">—</td>
-          <td id="pct_sb">—</td>
-          <td id="pct_total">—</td>
-          <td class="hide-sm"></td>
-        </tr>
-        <tr>
-          <td>جمع سال ۱۴۰۴ (همه ماه‌ها)</td>
-          <td id="ys_qj">0</td>
-          <td id="ys_qp">0</td>
-          <td id="ys_sk">0</td>
-          <td id="ys_sb">0</td>
-          <td id="ys_total">0</td>
-          <td class="hide-sm"></td>
-        </tr>
-      </tfoot>
-    </table>
+    <label>ماه:
+      <select id="month"></select>
+    </label>
+    <label>روز:
+      <input type="number" id="day" min="1" max="31">
+    </label>
+    <label>قرض‌الحسنه جاری:
+      <input type="number" id="qj">
+    </label>
+    <label>قرض‌الحسنه پس‌انداز:
+      <input type="number" id="qp">
+    </label>
+    <label>سپرده کوتاه‌مدت:
+      <input type="number" id="sk">
+    </label>
+    <label>سپرده بلندمدت:
+      <input type="number" id="sb">
+    </label>
+    <button id="add">ثبت</button>
   </div>
 
-  <div class="sticky-footer">
-    <div class="controls">
-      <button id="exportBtn" class="pill">خروجی JSON</button>
-      <input id="importFile" type="file" accept=".json" style="display:none">
-      <button id="importBtn" class="pill">ورود از JSON</button>
-      <button id="wipeBtn" class="pill danger">حذف تمام داده‌ها</button>
-      <span class="muted">نکته: برای ماه‌های ۳۰/۳۱ روزه، هر روزی که وارد کنی نمایش داده می‌شود.</span>
-    </div>
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>تاریخ</th>
+        <th>قرض‌الحسنه جاری</th>
+        <th>قرض‌الحسنه پس‌انداز</th>
+        <th>سپرده کوتاه‌مدت</th>
+        <th>سپرده بلندمدت</th>
+        <th>جمع کل روز</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+      <tr>
+        <td>جمع ماه</td>
+        <td id="sum_qj">0</td>
+        <td id="sum_qp">0</td>
+        <td id="sum_sk">0</td>
+        <td id="sum_sb">0</td>
+        <td id="sum_total">0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="percent-section">
+    <h3>محاسبه درصد روی جمع ماه</h3>
+    <label>درصد جاری:
+      <input type="number" id="p_qj" step="0.01">
+    </label>
+    <label>درصد پس‌انداز:
+      <input type="number" id="p_qp" step="0.01">
+    </label>
+    <label>درصد کوتاه‌مدت:
+      <input type="number" id="p_sk" step="0.01">
+    </label>
+    <label>درصد بلندمدت:
+      <input type="number" id="p_sb" step="0.01">
+    </label>
+    <button id="calcPercent">محاسبه</button>
+    <div id="percentResults"></div>
   </div>
+
+  <canvas id="chart" width="1000" height="400"></canvas>
 </div>
 
 <script>
-/* ====== داده‌ها در LocalStorage ====== */
-const LS_KEY = 'report1404_daily';
-/* ساختار: { "1404/05/11": {qj:..., qp:..., sk:..., sb:...}, ... } */
-let DB = loadDB();
-
-function loadDB(){
-  try{
-    const raw = localStorage.getItem(LS_KEY);
-    if(!raw) return {};
-    const obj = JSON.parse(raw);
-    return obj && typeof obj==='object' ? obj : {};
-  }catch(e){ return {}; }
-}
-function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
-
-/* ====== ابزار قالب‌بندی عدد ====== */
-const fmt = new Intl.NumberFormat('fa-IR');
-const toNum = v => isNaN(+v)?0:+v;
-
-/* ====== ماه‌ها (شمسی) ====== */
-const months = [
-  'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
-  'مهر','آبان','آذر','دی','بهمن','اسفند'
-];
-const monthSelect = document.getElementById('monthSelect');
-months.forEach((m,i)=>{
-  const o = document.createElement('option');
-  o.value = (i+1).toString().padStart(2,'0');
-  o.textContent = (i+1).toString().padStart(2,'0')+' - '+m;
-  monthSelect.appendChild(o);
+const monthNames = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const monthSelect = document.getElementById("month");
+monthNames.forEach((m,i)=>{
+  const opt = document.createElement("option");
+  opt.value = (i+1).toString().padStart(2,'0');
+  opt.textContent = (i+1).toString().padStart(2,'0')+" - "+m;
+  monthSelect.appendChild(opt);
 });
+monthSelect.value = "05";
 
-/* ماه پیش‌فرض: ماه فعلی میلادی ≈ مرداد/شهریور… کاربر می‌تواند تغییر دهد */
-monthSelect.value = '05'; // اگر لازم بود تغییر بده
+let data = JSON.parse(localStorage.getItem("report1404")||"{}");
 
-/* ====== عناصر ====== */
-const dayInput = document.getElementById('dayInput');
-const fields = {
-  qj: document.getElementById('fld_qard_jari'),
-  qp: document.getElementById('fld_qard_pas'),
-  sk: document.getElementById('fld_sep_k'),
-  sb: document.getElementById('fld_sep_b'),
-};
-const tbody = document.getElementById('tbody');
-
-function keyFor(y='1404', m=monthSelect.value, d=dayInput.value){
-  const dd = String(Math.max(1, Math.min(31, +d||1))).padStart(2,'0');
-  return `${y}/${m}/${dd}`;
+function saveData(){
+  localStorage.setItem("report1404", JSON.stringify(data));
 }
 
-function fillInputsFromRow(key){
-  const rec = DB[key];
-  if(!rec) return;
-  dayInput.value = key.split('/')[2];
-  fields.qj.value = rec.qj; fields.qp.value = rec.qp;
-  fields.sk.value = rec.sk; fields.sb.value = rec.sb;
-  scrollTo({top:0,behavior:'smooth'});
-}
-
-/* ====== افزودن/به‌روزرسانی ====== */
-document.getElementById('addRowBtn').onclick = ()=>{
-  const k = keyFor();
-  DB[k] = {
-    qj: toNum(fields.qj.value),
-    qp: toNum(fields.qp.value),
-    sk: toNum(fields.sk.value),
-    sb: toNum(fields.sb.value),
-  };
-  saveDB();
-  renderTable();
-  document.getElementById('clearInputs').click();
-}
-
-document.getElementById('clearInputs').onclick = ()=>{
-  Object.values(fields).forEach(el=>el.value='');
-};
-
-/* ====== رندر جدول ====== */
 function renderTable(){
+  const tbody = document.querySelector("#dataTable tbody");
+  tbody.innerHTML = "";
+  let sum_qj=0,sum_qp=0,sum_sk=0,sum_sb=0;
   const m = monthSelect.value;
-  const rows = Object.keys(DB).filter(k=>k.startsWith(`1404/${m}/`)).sort();
-  tbody.innerHTML = '';
-  let s = {qj:0, qp:0, sk:0, sb:0};
-  rows.forEach(k=>{
-    const r = DB[k];
-    const total = r.qj + r.qp + r.sk + r.sb;
-    s.qj += r.qj; s.qp += r.qp; s.sk += r.sk; s.sb += r.sb;
-
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${k}</td>
-      <td>${fmt.format(r.qj)}</td>
-      <td>${fmt.format(r.qp)}</td>
-      <td>${fmt.format(r.sk)}</td>
-      <td>${fmt.format(r.sb)}</td>
-      <td>${fmt.format(total)}</td>
-      <td class="hide-sm">
-        <div class="row-actions">
-          <button class="pill" data-edit="${k}">ویرایش</button>
-          <button class="pill danger" data-del="${k}">حذف</button>
-        </div>
-      </td>
-    `;
+  Object.keys(data).filter(d=>d.startsWith(`1404/${m}/`)).sort().forEach(date=>{
+    const r = data[date];
+    const total = r.qj+r.qp+r.sk+r.sb;
+    sum_qj+=r.qj; sum_qp+=r.qp; sum_sk+=r.sk; sum_sb+=r.sb;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${date}</td>
+    <td>${r.qj.toLocaleString('fa-IR')}</td>
+    <td>${r.qp.toLocaleString('fa-IR')}</td>
+    <td>${r.sk.toLocaleString('fa-IR')}</td>
+    <td>${r.sb.toLocaleString('fa-IR')}</td>
+    <td>${total.toLocaleString('fa-IR')}</td>`;
     tbody.appendChild(tr);
   });
+  document.getElementById("sum_qj").textContent = sum_qj.toLocaleString('fa-IR');
+  document.getElementById("sum_qp").textContent = sum_qp.toLocaleString('fa-IR');
+  document.getElementById("sum_sk").textContent = sum_sk.toLocaleString('fa-IR');
+  document.getElementById("sum_sb").textContent = sum_sb.toLocaleString('fa-IR');
+  document.getElementById("sum_total").textContent = (sum_qj+sum_qp+sum_sk+sum_sb).toLocaleString('fa-IR');
+  drawChart();
+}
 
-  // جمع ماه
-  const monthTot = s.qj + s.qp + s.sk + s.sb;
-  document.getElementById('sum_qj').textContent = fmt.format(s.qj);
-  document.getElementById('sum_qp').textContent = fmt.format(s.qp);
-  document.getElementById('sum_sk').textContent = fmt.format(s.sk);
-  document.getElementById('sum_sb').textContent = fmt.format(s.sb);
-  document.getElementById('sum_total').textContent = fmt.format(monthTot);
+document.getElementById("add").onclick = ()=>{
+  const day = String(Math.max(1,Math.min(31, +document.getElementById("day").value||1))).padStart(2,'0');
+  const key = `1404/${monthSelect.value}/${day}`;
+  data[key] = {
+    qj:+document.getElementById("qj").value||0,
+    qp:+document.getElementById("qp").value||0,
+    sk:+document.getElementById("sk").value||0,
+    sb:+document.getElementById("sb").value||0
+  };
+  saveData();
+  renderTable();
+};
 
-  // جمع سال
-  let ys = {qj:0, qp:0, sk:0, sb:0};
-  Object.values(DB).forEach(r=>{
-    ys.qj+=r.qj; ys.qp+=r.qp; ys.sk+=r.sk; ys.sb+=r.sb;
-  });
-  const ysTot = ys.qj+ys.qp+ys.sk+ys.sb;
-  document.getElementById('ys_qj').textContent = fmt.format(ys.qj);
-  document.getElementById('ys_qp').textContent = fmt.format(ys.qp);
-  document.getElementById('ys_sk').textContent = fmt.format(ys.sk);
-  document.getElementById('ys_sb').textContent = fmt.format(ys.sb);
-  document.getElementById('ys_total').textContent = fmt.format(ysTot);
+document.getElementById("calcPercent").onclick = ()=>{
+  const sum_qj = parseFloat(document.getElementById("sum_qj").textContent.replace(/,/g,''))||0;
+  const sum_qp = parseFloat(document.getElementById("sum_qp").textContent.replace(/,/g,''))||0;
+  const sum_sk = parseFloat(document.getElementById("sum_sk").textContent.replace(/,/g,''))||0;
+  const sum_sb = parseFloat(document.getElementById("sum_sb").textContent.replace(/,/g,''))||0;
+  const p_qj = +document.getElementById("p_qj").value||0;
+  const p_qp = +document.getElementById("p_qp").value||0;
+  const p_sk = +document.getElementById("p_sk").value||0;
+  const p_sb = +document.getElementById("p_sb").value||0;
+  const res = `
+  جاری: ${(sum_qj*p_qj/100).toLocaleString('fa-IR')}
+  | پس‌انداز: ${(sum_qp*p_qp/100).toLocaleString('fa-IR')}
+  | کوتاه‌مدت: ${(sum_sk*p_sk/100).toLocaleString('fa-IR')}
+  | بلندمدت: ${(sum_sb*p_sb/100).toLocaleString('fa-IR')}
+  `;
+  document.getElementById("percentResults").textContent = res;
+};
 
-  // اعمال درصد (اگر قبلاً وارد شده)
-  applyPercent(false);
-
-  // دکمه‌های ویرایش/حذف
-  tbody.querySelectorAll('button[data-edit]').forEach(btn=>{
-    btn.onclick = ()=> fillInputsFromRow(btn.dataset.edit);
-  });
-  tbody.querySelectorAll('button[data-del]').forEach(btn=>{
-    btn.onclick = ()=>{
-      const k = btn.dataset.del;
-      if(confirm('این سطر حذف شود؟')){ delete DB[k]; saveDB(); renderTable(); }
-    };
+function drawChart(){
+  const ctx = document.getElementById("chart").getContext("2d");
+  ctx.clearRect(0,0,1000,400);
+  const m = monthSelect.value;
+  const rows = Object.keys(data).filter(d=>d.startsWith(`1404/${m}/`)).sort().slice(-10);
+  const barWidth = 40;
+  const gap = 20;
+  const maxVal = Math.max(...rows.map(r=>data[r].qj+data[r].qp+data[r].sk+data[r].sb),1);
+  rows.forEach((date,i)=>{
+    const r = data[date];
+    let x = 50 + i*(barWidth+gap);
+    let y = 380;
+    function drawBar(val,color){
+      const h = (val/maxVal)*300;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y-h, barWidth, h);
+      y -= h;
+    }
+    drawBar(r.sb,"#4bc0c0"); // بلندمدت
+    drawBar(r.sk,"#ff9f40"); // کوتاه مدت
+    drawBar(r.qp,"#36a2eb"); // پس‌انداز
+    drawBar(r.qj,"#4caf50"); // جاری
+    ctx.fillStyle="#000";
+    ctx.font="12px sans-serif";
+    ctx.fillText(date.split('/')[2], x+5, 395);
   });
 }
 
 monthSelect.onchange = renderTable;
-
-/* ====== درصدها ====== */
-function applyPercent(showAlert=true){
-  const pv = {
-    qj: toNum(document.getElementById('p_qard_jari').value),
-    qp: toNum(document.getElementById('p_qard_pas').value),
-    sk: toNum(document.getElementById('p_sep_k').value),
-    sb: toNum(document.getElementById('p_sep_b').value),
-  };
-  const sums = {
-    qj: unformat(document.getElementById('sum_qj').textContent),
-    qp: unformat(document.getElementById('sum_qp').textContent),
-    sk: unformat(document.getElementById('sum_sk').textContent),
-    sb: unformat(document.getElementById('sum_sb').textContent),
-  };
-  const res = {
-    qj: sums.qj * pv.qj / 100,
-    qp: sums.qp * pv.qp / 100,
-    sk: sums.sk * pv.sk / 100,
-    sb: sums.sb * pv.sb / 100,
-  };
-  const totalRes = (res.qj+res.qp+res.sk+res.sb);
-  document.getElementById('pct_qj').textContent = isFinite(res.qj)?fmt.format(res.qj):'—';
-  document.getElementById('pct_qp').textContent = isFinite(res.qp)?fmt.format(res.qp):'—';
-  document.getElementById('pct_sk').textContent = isFinite(res.sk)?fmt.format(res.sk):'—';
-  document.getElementById('pct_sb').textContent = isFinite(res.sb)?fmt.format(res.sb):'—';
-  document.getElementById('pct_total').textContent = isFinite(totalRes)?fmt.format(totalRes):'—';
-  if(showAlert) {/* بی‌صدا */}
-}
-function unformat(str){
-  // ارقام فارسی را به انگلیسی برگردان
-  const faDigits = '۰۱۲۳۴۵۶۷۸۹';
-  let s = str.replace(/[${faDigits}]/g, d=>faDigits.indexOf(d));
-  return +s.replace(/[^\d.-]/g,'') || 0;
-}
-document.getElementById('applyPerc').onclick = ()=>applyPercent(true);
-
-/* ====== خروجی/ورودی JSON ====== */
-document.getElementById('exportBtn').onclick = ()=>{
-  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'report-1404.json';
-  a.click();
-};
-document.getElementById('importBtn').onclick = ()=>{
-  document.getElementById('importFile').click();
-};
-document.getElementById('importFile').onchange = (e)=>{
-  const file = e.target.files[0];
-  if(!file) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try{
-      const obj = JSON.parse(r.result);
-      if(typeof obj==='object'){ DB = obj; saveDB(); renderTable(); alert('داده‌ها وارد شد'); }
-    }catch(err){ alert('فایل نامعتبر است'); }
-  };
-  r.readAsText(file);
-};
-document.getElementById('wipeBtn').onclick = ()=>{
-  if(confirm('تمام داده‌های ۱۴۰۴ حذف شود؟')){
-    DB = {}; saveDB(); renderTable();
-  }
-};
-
-/* شروع */
 renderTable();
 </script>
 </body>
