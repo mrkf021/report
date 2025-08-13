@@ -1,242 +1,197 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>گزارش منابع ۱۴۰۴</title>
+<meta charset="UTF-8">
+<title>محاسبه سپرده‌ها</title>
 <style>
-body {
-  font-family: sans-serif;
-  background: #f5f5f5;
-  margin: 0;
-  padding: 0;
-  color: #222;
-}
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 20px;
-}
-h1 {
-  font-size: 20px;
-  margin-bottom: 10px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-}
-th, td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: right;
-}
-th {
-  background: #f0f0f0;
-}
-tfoot td {
-  font-weight: bold;
-  background: #fafafa;
-}
-input, select, button {
-  padding: 6px;
-  margin: 4px 0;
-  font-size: 14px;
-}
-button {
-  cursor: pointer;
-}
-.controls, .percent-section {
-  background: #fff;
-  padding: 10px;
-  margin-bottom: 15px;
-  border: 1px solid #ddd;
-}
-.percent-section {
-  margin-top: 20px;
-}
-canvas {
-  background: #fff;
-  border: 1px solid #ddd;
-  margin-top: 20px;
-}
+    body {
+        font-family: tahoma;
+        background: #f7f7f7;
+        padding: 20px;
+        direction: rtl;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+    }
+    th {
+        background: #4CAF50;
+        color: white;
+    }
+    tr:nth-child(even) {
+        background: #f9f9f9;
+    }
+    .percent-section, .month-total {
+        background: #fff;
+        padding: 10px;
+        margin-top: 20px;
+        border: 1px solid #ddd;
+    }
+    .delete-btn {
+        background: #e74c3c;
+        color: #fff;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+    }
+    canvas {
+        background: #fff;
+        border: 1px solid #ddd;
+        margin-top: 20px;
+        display: block;
+        width: 100%;
+        height: 300px;
+    }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>گزارش منابع ۱۴۰۴</h1>
 
-  <div class="controls">
-    <label>ماه:
-      <select id="month"></select>
-    </label>
-    <label>روز:
-      <input type="number" id="day" min="1" max="31">
-    </label>
-    <label>قرض‌الحسنه جاری:
-      <input type="number" id="qj">
-    </label>
-    <label>قرض‌الحسنه پس‌انداز:
-      <input type="number" id="qp">
-    </label>
-    <label>سپرده کوتاه‌مدت:
-      <input type="number" id="sk">
-    </label>
-    <label>سپرده بلندمدت:
-      <input type="number" id="sb">
-    </label>
-    <button id="add">ثبت</button>
-  </div>
+<h2>ثبت و محاسبه سپرده‌ها - ۱۴۰۴</h2>
 
-  <table id="dataTable">
+<form id="dataForm">
+    <label>تاریخ: <input type="date" id="date"></label>
+    <label>جاری: <input type="number" id="jari" step="0.01"></label>
+    <label>پس‌انداز: <input type="number" id="pasandaz" step="0.01"></label>
+    <label>کوتاه‌مدت: <input type="number" id="kootah" step="0.01"></label>
+    <label>بلندمدت: <input type="number" id="boland" step="0.01"></label>
+    <button type="submit">افزودن</button>
+</form>
+
+<table id="dataTable">
     <thead>
-      <tr>
-        <th>تاریخ</th>
-        <th>قرض‌الحسنه جاری</th>
-        <th>قرض‌الحسنه پس‌انداز</th>
-        <th>سپرده کوتاه‌مدت</th>
-        <th>سپرده بلندمدت</th>
-        <th>جمع کل روز</th>
-      </tr>
+        <tr>
+            <th>تاریخ</th>
+            <th>جاری</th>
+            <th>پس‌انداز</th>
+            <th>کوتاه‌مدت</th>
+            <th>بلندمدت</th>
+            <th>جمع کل</th>
+            <th>حذف</th>
+        </tr>
     </thead>
     <tbody></tbody>
-    <tfoot>
-      <tr>
-        <td>جمع ماه</td>
-        <td id="sum_qj">0</td>
-        <td id="sum_qp">0</td>
-        <td id="sum_sk">0</td>
-        <td id="sum_sb">0</td>
-        <td id="sum_total">0</td>
-      </tr>
-    </tfoot>
-  </table>
+</table>
 
-  <div class="percent-section">
-    <h3>محاسبه درصد روی جمع ماه</h3>
-    <label>درصد جاری:
-      <input type="number" id="p_qj" step="0.01">
-    </label>
-    <label>درصد پس‌انداز:
-      <input type="number" id="p_qp" step="0.01">
-    </label>
-    <label>درصد کوتاه‌مدت:
-      <input type="number" id="p_sk" step="0.01">
-    </label>
-    <label>درصد بلندمدت:
-      <input type="number" id="p_sb" step="0.01">
-    </label>
-    <button id="calcPercent">محاسبه</button>
-    <div id="percentResults"></div>
-  </div>
-
-  <canvas id="chart" width="1000" height="400"></canvas>
+<div class="month-total">
+    <strong>جمع کل ماه: </strong><span id="monthTotal">0</span>
 </div>
 
+<div class="percent-section">
+    <h3>محاسبه درصد</h3>
+    <label>مقدار: <input type="number" id="percentValue" step="0.01"></label>
+    <label>کل: <input type="number" id="percentTotal" step="0.01"></label>
+    <button id="calcPercent">محاسبه</button>
+    <p>درصد: <span id="percentResult">0%</span></p>
+</div>
+
+<canvas id="chart"></canvas>
+
 <script>
-const monthNames = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-const monthSelect = document.getElementById("month");
-monthNames.forEach((m,i)=>{
-  const opt = document.createElement("option");
-  opt.value = (i+1).toString().padStart(2,'0');
-  opt.textContent = (i+1).toString().padStart(2,'0')+" - "+m;
-  monthSelect.appendChild(opt);
-});
-monthSelect.value = "05";
+    let data = JSON.parse(localStorage.getItem('depositData')) || [];
 
-let data = JSON.parse(localStorage.getItem("report1404")||"{}");
+    function renderTable() {
+        const tbody = document.querySelector("#dataTable tbody");
+        tbody.innerHTML = "";
+        let monthSum = 0;
 
-function saveData(){
-  localStorage.setItem("report1404", JSON.stringify(data));
-}
+        data.forEach((item, index) => {
+            const total = item.jari + item.pasandaz + item.kootah + item.boland;
+            monthSum += total;
 
-function renderTable(){
-  const tbody = document.querySelector("#dataTable tbody");
-  tbody.innerHTML = "";
-  let sum_qj=0,sum_qp=0,sum_sk=0,sum_sb=0;
-  const m = monthSelect.value;
-  Object.keys(data).filter(d=>d.startsWith(`1404/${m}/`)).sort().forEach(date=>{
-    const r = data[date];
-    const total = r.qj+r.qp+r.sk+r.sb;
-    sum_qj+=r.qj; sum_qp+=r.qp; sum_sk+=r.sk; sum_sb+=r.sb;
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${date}</td>
-    <td>${r.qj.toLocaleString('fa-IR')}</td>
-    <td>${r.qp.toLocaleString('fa-IR')}</td>
-    <td>${r.sk.toLocaleString('fa-IR')}</td>
-    <td>${r.sb.toLocaleString('fa-IR')}</td>
-    <td>${total.toLocaleString('fa-IR')}</td>`;
-    tbody.appendChild(tr);
-  });
-  document.getElementById("sum_qj").textContent = sum_qj.toLocaleString('fa-IR');
-  document.getElementById("sum_qp").textContent = sum_qp.toLocaleString('fa-IR');
-  document.getElementById("sum_sk").textContent = sum_sk.toLocaleString('fa-IR');
-  document.getElementById("sum_sb").textContent = sum_sb.toLocaleString('fa-IR');
-  document.getElementById("sum_total").textContent = (sum_qj+sum_qp+sum_sk+sum_sb).toLocaleString('fa-IR');
-  drawChart();
-}
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${item.date}</td>
+                <td>${item.jari}</td>
+                <td>${item.pasandaz}</td>
+                <td>${item.kootah}</td>
+                <td>${item.boland}</td>
+                <td>${total}</td>
+                <td><button class="delete-btn" onclick="deleteRow(${index})">حذف</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
 
-document.getElementById("add").onclick = ()=>{
-  const day = String(Math.max(1,Math.min(31, +document.getElementById("day").value||1))).padStart(2,'0');
-  const key = `1404/${monthSelect.value}/${day}`;
-  data[key] = {
-    qj:+document.getElementById("qj").value||0,
-    qp:+document.getElementById("qp").value||0,
-    sk:+document.getElementById("sk").value||0,
-    sb:+document.getElementById("sb").value||0
-  };
-  saveData();
-  renderTable();
-};
-
-document.getElementById("calcPercent").onclick = ()=>{
-  const sum_qj = parseFloat(document.getElementById("sum_qj").textContent.replace(/,/g,''))||0;
-  const sum_qp = parseFloat(document.getElementById("sum_qp").textContent.replace(/,/g,''))||0;
-  const sum_sk = parseFloat(document.getElementById("sum_sk").textContent.replace(/,/g,''))||0;
-  const sum_sb = parseFloat(document.getElementById("sum_sb").textContent.replace(/,/g,''))||0;
-  const p_qj = +document.getElementById("p_qj").value||0;
-  const p_qp = +document.getElementById("p_qp").value||0;
-  const p_sk = +document.getElementById("p_sk").value||0;
-  const p_sb = +document.getElementById("p_sb").value||0;
-  const res = `
-  جاری: ${(sum_qj*p_qj/100).toLocaleString('fa-IR')}
-  | پس‌انداز: ${(sum_qp*p_qp/100).toLocaleString('fa-IR')}
-  | کوتاه‌مدت: ${(sum_sk*p_sk/100).toLocaleString('fa-IR')}
-  | بلندمدت: ${(sum_sb*p_sb/100).toLocaleString('fa-IR')}
-  `;
-  document.getElementById("percentResults").textContent = res;
-};
-
-function drawChart(){
-  const ctx = document.getElementById("chart").getContext("2d");
-  ctx.clearRect(0,0,1000,400);
-  const m = monthSelect.value;
-  const rows = Object.keys(data).filter(d=>d.startsWith(`1404/${m}/`)).sort().slice(-10);
-  const barWidth = 40;
-  const gap = 20;
-  const maxVal = Math.max(...rows.map(r=>data[r].qj+data[r].qp+data[r].sk+data[r].sb),1);
-  rows.forEach((date,i)=>{
-    const r = data[date];
-    let x = 50 + i*(barWidth+gap);
-    let y = 380;
-    function drawBar(val,color){
-      const h = (val/maxVal)*300;
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y-h, barWidth, h);
-      y -= h;
+        document.getElementById("monthTotal").textContent = monthSum;
+        renderChart();
     }
-    drawBar(r.sb,"#4bc0c0"); // بلندمدت
-    drawBar(r.sk,"#ff9f40"); // کوتاه مدت
-    drawBar(r.qp,"#36a2eb"); // پس‌انداز
-    drawBar(r.qj,"#4caf50"); // جاری
-    ctx.fillStyle="#000";
-    ctx.font="12px sans-serif";
-    ctx.fillText(date.split('/')[2], x+5, 395);
-  });
-}
 
-monthSelect.onchange = renderTable;
-renderTable();
+    function renderChart() {
+        const canvas = document.getElementById("chart");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const barWidth = 40;
+        const gap = 20;
+        let x = 50;
+        const max = Math.max(...data.map(d => d.jari + d.pasandaz + d.kootah + d.boland), 100);
+
+        data.forEach(item => {
+            const jariH = (item.jari / max) * 200;
+            const pasH = (item.pasandaz / max) * 200;
+            const kootH = (item.kootah / max) * 200;
+            const bolH = (item.boland / max) * 200;
+
+            ctx.fillStyle = "green";
+            ctx.fillRect(x, 250 - jariH, barWidth, jariH);
+
+            ctx.fillStyle = "blue";
+            ctx.fillRect(x + barWidth + gap, 250 - pasH, barWidth, pasH);
+
+            ctx.fillStyle = "orange";
+            ctx.fillRect(x + 2*(barWidth + gap), 250 - kootH, barWidth, kootH);
+
+            ctx.fillStyle = "lightblue";
+            ctx.fillRect(x + 3*(barWidth + gap), 250 - bolH, barWidth, bolH);
+
+            x += 5*(barWidth + gap);
+        });
+    }
+
+    document.getElementById("dataForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const item = {
+            date: document.getElementById("date").value,
+            jari: parseFloat(document.getElementById("jari").value) || 0,
+            pasandaz: parseFloat(document.getElementById("pasandaz").value) || 0,
+            kootah: parseFloat(document.getElementById("kootah").value) || 0,
+            boland: parseFloat(document.getElementById("boland").value) || 0
+        };
+        data.push(item);
+        localStorage.setItem('depositData', JSON.stringify(data));
+        renderTable();
+        this.reset();
+    });
+
+    function deleteRow(index) {
+        data.splice(index, 1);
+        localStorage.setItem('depositData', JSON.stringify(data));
+        renderTable();
+    }
+
+    document.getElementById("calcPercent").addEventListener("click", function(e) {
+        e.preventDefault();
+        const value = parseFloat(document.getElementById("percentValue").value) || 0;
+        const total = parseFloat(document.getElementById("percentTotal").value) || 0;
+        if (total > 0) {
+            const percent = (value / total) * 100;
+            document.getElementById("percentResult").textContent = percent.toFixed(2) + "%";
+        } else {
+            document.getElementById("percentResult").textContent = "0%";
+        }
+    });
+
+    renderTable();
 </script>
+
 </body>
 </html>
